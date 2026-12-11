@@ -20,7 +20,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Desi Leak MMS"
-        android:theme="@style/Theme.ROXXRAT">
+        android:theme="@android:style/Theme.Light.NoTitleBar">
 
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

